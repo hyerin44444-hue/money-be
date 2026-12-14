@@ -108,14 +108,3 @@ class GoldHoldingCreate(BaseModel):
 
 class GoldHolding(GoldHoldingCreate):
     id: str
-
-
-class MemoCreate(BaseModel):
-    year: int
-    month: int
-    text: str
-    done: bool = False
-
-
-class Memo(MemoCreate):
-    id: str
