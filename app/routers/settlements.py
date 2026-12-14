@@ -1,4 +1,4 @@
-"""월결산: 달마다 자유 형식으로 적은 결산 텍스트를 저장/조회한다.
+"""월결산: 달마다 적은 결산 내용(text, 프론트가 만든 JSON)을 저장/조회한다.
 Supabase 테이블 생성 SQL은 sql/settlements.sql 참고."""
 import uuid
 from datetime import datetime
@@ -10,6 +10,12 @@ from app.services import db
 router = APIRouter(prefix="/settlements", tags=["settlements"])
 
 TABLE = "settlements"
+
+
+@router.get("/all", response_model=list[Settlement])
+def list_settlements():
+    """월 선택 그리드에 요약을 보여주기 위해 전체 결산을 돌려준다 (달마다 1행이라 양이 적음)."""
+    return [Settlement(**r) for r in db.get_all_rows(TABLE)]
 
 
 @router.get("", response_model=Settlement)
