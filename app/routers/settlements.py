@@ -1,0 +1,33 @@
+"""월결산: 달마다 자유 형식으로 적은 결산 텍스트를 저장/조회한다.
+Supabase 테이블 생성 SQL은 sql/settlements.sql 참고."""
+import uuid
+from datetime import datetime
+
+from fastapi import APIRouter, Query
+from app.models import Settlement, SettlementSave
+from app.services import db
+
+router = APIRouter(prefix="/settlements", tags=["settlements"])
+
+TABLE = "settlements"
+
+
+@router.get("", response_model=Settlement)
+def get_settlement(year: int = Query(...), month: int = Query(...)):
+    rows = db.get_rows_where(TABLE, year=year, month=month)
+    if rows:
+        return Settlement(**rows[0])
+    return Settlement(id="", year=year, month=month, text="", updated_at="")
+
+
+@router.put("", response_model=Settlement)
+def save_settlement(body: SettlementSave):
+    """해당 연·월 결산이 있으면 수정, 없으면 새로 만든다."""
+    now = datetime.now().isoformat()
+    rows = db.get_rows_where(TABLE, year=body.year, month=body.month)
+    if rows:
+        updated = db.update_row(TABLE, rows[0]["id"], {"text": body.text, "updated_at": now})
+        return Settlement(**updated)
+    s = Settlement(**body.model_dump(), id=str(uuid.uuid4()), updated_at=now)
+    db.insert_row(TABLE, s.model_dump())
+    return s

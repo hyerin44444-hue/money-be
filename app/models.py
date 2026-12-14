@@ -108,3 +108,14 @@ class GoldHoldingCreate(BaseModel):
 
 class GoldHolding(GoldHoldingCreate):
     id: str
+
+
+class SettlementSave(BaseModel):
+    year: int
+    month: int
+    text: str       # 자유 형식 결산 내용 (수입/지출 섹션 + "항목 금액" 줄)
+
+
+class Settlement(SettlementSave):
+    id: str
+    updated_at: str = ""
